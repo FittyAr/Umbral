@@ -137,10 +137,17 @@ if ($mode -eq 'local') {
     } else {
         Warn "No es un repo git. Bajá la nueva versión a mano y re-copiá tu data/."
     }
-    Log "npm ci"
-    npm ci
-    Log "npm run build"
-    npm run build
+    # pnpm del sistema si está instalado; si no, la versión fijada en
+    # "packageManager" de package.json vía npx (sin instalar nada global).
+    $pnpm = @('pnpm')
+    if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
+        $pnpm = @('npx', '--yes', (node -p "require('./package.json').packageManager"))
+    }
+    $pnpmExe, $pnpmArgs = $pnpm
+    Log "$($pnpm -join ' ') install --frozen-lockfile"
+    & $pnpmExe @pnpmArgs install --frozen-lockfile
+    Log "$($pnpm -join ' ') run build"
+    & $pnpmExe @pnpmArgs run build
     if (Get-Command nssm -ErrorAction SilentlyContinue) {
         try {
             nssm status Umbral 2>$null | Out-Null

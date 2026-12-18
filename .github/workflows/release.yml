@@ -28,17 +28,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Sin `version:`: toma la de "packageManager" en package.json (pnpm@12.30.1).
+      # Va antes de setup-node para que `cache: 'pnpm'` encuentre pnpm.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: 'npm'
+          cache: 'pnpm'
 
-      - run: npm ci
-      - run: npm run gen:icons
-      - run: npm run typecheck
-      - run: npm run check
-      - run: npm test
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run gen:icons
+      - run: pnpm run typecheck
+      - run: pnpm run check
+      - run: pnpm test
 
   build:
     name: Build & push image

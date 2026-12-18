@@ -5,7 +5,7 @@
 ## Requisitos
 
 - **Node.js 24+ LTS** (Astro 7 requiere ≥22.12, usamos Node 24 porque es la LTS actual con el EOL más lejano — abril 2029). Verificá con `node -v`.
-- **npm 10+** (incluido con Node 24).
+- **pnpm 12** (la versión exacta está en `packageManager` de `package.json`): `npm install -g pnpm@12.30.1`, o sin instalar nada global, `npx pnpm@12.30.1 <comando>`.
 - Al menos **200 MB libres** en disco (dependencias + cache de Astro).
 - Un usuario **no-root** para correr el proceso (recomendado).
 
@@ -49,7 +49,7 @@ Si no usás git, bajá el release desde GitHub y descomprimí.
 ## 2. Instalar dependencias
 
 ```bash
-npm ci   # o npm install si no hay package-lock.json
+pnpm install --frozen-lockfile
 ```
 
 ## 3. Configurar variables de entorno
@@ -75,7 +75,7 @@ Ver [Variables de entorno](../config/env.md) para la lista completa.
 ## 4. Build
 
 ```bash
-npm run build
+pnpm build
 ```
 
 Eso corre `gen:icons` + `astro build` y deja todo en `dist/`.
@@ -83,7 +83,7 @@ Eso corre `gen:icons` + `astro build` y deja todo en `dist/`.
 ## 5. Levantar
 
 ```bash
-npm start
+pnpm start
 # equivalente a: node ./dist/server/entry.mjs
 ```
 
@@ -194,8 +194,8 @@ Si lo vas a exponer más allá de `localhost`, **ponelo detrás de un reverse pr
 ```bash
 cd /opt/umbral
 git pull
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm build
 sudo systemctl restart umbral
 ```
 
@@ -209,8 +209,8 @@ El usuario con el que corrés Node no puede escribir en `DATA_DIR`. `chown -R um
 **¿Dónde están mis datos?**
 Si definiste `DATA_DIR`, ahí. Si no, en la ruta estándar FittyAr (ver [Ubicaciones recomendadas](#ubicaciones-recomendadas-convención-fittyar)), salvo que haya un `./data` previo con contenido: en ese caso se sigue usando y el arranque lo avisa en el log.
 
-**"Cannot find module" al hacer `npm start`**
-Faltó el build. Corré `npm run build` primero.
+**"Cannot find module" al hacer `pnpm start`**
+Faltó el build. Corré `pnpm build` primero.
 
 **"EADDRINUSE" en el puerto 4321**
 Otro proceso usa ese puerto. Cambiá `PORT` en `.env`.

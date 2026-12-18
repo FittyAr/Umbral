@@ -29,9 +29,9 @@ description: |
    - `git status --short` returns empty (or only `.test-tmp/` ignored).
    - `git remote -v` shows `FittyAr/Umbral` as origin.
    - `git log --oneline -1` matches the latest local commit.
-   - `npm audit --json | jq '.metadata.vulnerabilities.total'` is 0
+   - `pnpm audit --json | jq '[.metadata.vulnerabilities[]] | add'` is 0
      (or the user has accepted the risk).
-   - `npm run build` succeeds.
+   - `pnpm build` succeeds.
 
    Reason: a release that ships with dirty tree, audit failures, or build
    errors will burn the tag immediately.
@@ -92,7 +92,7 @@ description: |
   or discard. Do not release over uncommitted work.
 - **Remote is not `FittyAr/Umbral`** → abort. The push would go to the wrong
   repo. Surface the actual remote and ask.
-- **`npm audit` reports vulns** → warn the user with the count and severity.
+- **`pnpm audit` reports vulns** → warn the user with the count and severity.
   Ask: "querés un patch release de seguridad primero, o seguimos con el
   release actual?" Do not auto-bump a security release.
 - **Pre-flight build fails** → abort and surface the error. A release that

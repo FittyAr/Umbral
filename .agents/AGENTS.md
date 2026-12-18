@@ -94,9 +94,9 @@ Hay **dos formas** soportadas:
 
    ```bash
    rm -rf dist
-   npm ci
-   npm run gen:icons
-   npm run build
+   pnpm install --frozen-lockfile
+   pnpm gen:icons
+   pnpm build
    ```
 
 4. Commitear y pushear:
@@ -151,7 +151,7 @@ Antes de abrir un PR a `main`, validar:
 
 ```bash
 # Build de producción (server-side)
-npm run build
+pnpm build
 
 # Smoke test del server arrancado (ver .github/workflows/ci.yml)
 INITIAL_PASSWORD=test-1234 SESSION_SECRET=test-secret-which-is-long-enough \
@@ -166,9 +166,9 @@ Para el demo estático (en rama `gh-pages`):
 
 ```bash
 # Build estático
-npm run build
+pnpm build
 # Servir localmente y abrir http://127.0.0.1:8000/
-npx http-server dist -p 8000
+pnpm dlx http-server dist -p 8000
 ```
 
 ## 6. Cosas que **no** se hacen en este repo

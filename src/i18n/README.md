@@ -39,7 +39,7 @@ We enthusiastically welcome Pull Requests, bug reports, and suggestions to refin
 4. **Verify Your Changes:**
    Run the automated parity tests locally to ensure no keys were inadvertently removed or misspelled:
    ```bash
-   npm run test:i18n
+   pnpm test:i18n
    ```
 
 5. **Open a Pull Request:**

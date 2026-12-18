@@ -280,10 +280,11 @@ Tabs / acordeón:
 # Stage 1: build
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+RUN npm install -g pnpm@12.30.1
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN pnpm build
 
 # Stage 2: runtime
 FROM node:20-alpine
@@ -405,7 +406,7 @@ Priorizadas. Copiá las que te interesen al backlog.
 Estimado: **2–3 días de un dev con experiencia** en Node/Astro.
 
 ### Fase 1 — Esqueleto (½ día)
-- `npm create astro@latest` con TypeScript strict.
+- `pnpm create astro@latest` con TypeScript strict.
 - Agregar `@astrojs/node` (standalone) + `tailwindcss` + `alpinejs`.
 - Crear estructura de carpetas.
 - `data/config.json` con valores seed (seed de ejemplo con Mattermost, Excalidraw).

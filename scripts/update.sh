@@ -150,10 +150,17 @@ if [ "$mode" = "local" ]; then
     else
         warn "No es un repo git. Bajá la nueva versión a mano y re-copiá tu data/."
     fi
-    log "npm ci"
-    npm ci
-    log "npm run build"
-    npm run build
+    # pnpm del sistema si está instalado; si no, la versión fijada en
+    # "packageManager" de package.json vía npx (sin instalar nada global).
+    if command -v pnpm >/dev/null 2>&1; then
+        pnpm_cmd=(pnpm)
+    else
+        pnpm_cmd=(npx --yes "$(node -p "require('./package.json').packageManager")")
+    fi
+    log "${pnpm_cmd[*]} install --frozen-lockfile"
+    "${pnpm_cmd[@]}" install --frozen-lockfile
+    log "${pnpm_cmd[*]} run build"
+    "${pnpm_cmd[@]}" run build
     if command -v systemctl >/dev/null 2>&1 && systemctl list-units --type=service 2>/dev/null | grep -q umbral; then
         log "systemctl restart umbral"
         sudo systemctl restart umbral

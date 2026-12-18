@@ -1,0 +1,21 @@
+# pnpm 12: qué dependencias pueden correr scripts de instalación.
+allowBuilds:
+  # El postinstall de esbuild sólo verifica/optimiza el binario; el paquete
+  # @esbuild/<plataforma> (optionalDependency) alcanza para que funcione.
+  esbuild: false
+  # sharp 0.35 no tiene script de instalación, pero el 0.33.5 que instala
+  # legacy/Dockerfile sí (install/check.js), y sin esto pnpm 12 corta el install.
+  sharp: true
+
+overrides:
+  # Security overrides: forzar versiones parcheadas en transitive deps (alerts Dependabot).
+  nanoid: ^3.3.18
+  # El override de @astroanimate/core es distinto: su peerDependency llega hasta
+  # astro 6 y el proyecto está en 7, y sus componentes no tocan APIs internas de
+  # Astro, así que se fuerza el peer al astro 7 del proyecto en vez de ignorar el
+  # conflicto de peers. Con npm era el override anidado
+  # "@astroanimate/core": { "astro": "$astro" }; en pnpm 12 la referencia "$" en
+  # overrides está deprecada, así que se usa el selector ":peer" (que sólo toca
+  # la peerDependency) con el major de astro del proyecto. Al subir astro de
+  # major, revisar si @astroanimate/core ya lo soporta y actualizar este rango.
+  "@astroanimate/core>astro:peer": ^7.0.0

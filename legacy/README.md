@@ -17,7 +17,7 @@ Unsupported CPU: Prebuilt binaries for Linux x64 require v2 microarchitecture
 
 Este directorio contiene un Dockerfile que downgrades sharp a `0.33.5`
 (la última versión con prebuilts para v1) **dentro del paso de build,
-sin tocar `package.json` ni `package-lock.json` del proyecto principal**.
+sin tocar `package.json` ni `pnpm-lock.yaml` del proyecto principal**.
 
 El proyecto principal (la raíz) sigue usando el Dockerfile estándar, así
 que la instalación default no se ve afectada.

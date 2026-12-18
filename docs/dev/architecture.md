@@ -70,7 +70,7 @@ Punto de entrada de cada petición HTTP en el servidor:
 
 ## 🧪 Estrategia de Pruebas Automatizadas
 
-El proyecto cuenta con una suite completa de **19 suites de tests** ejecutadas con `npm test`:
+El proyecto cuenta con una suite completa de **19 suites de tests** ejecutadas con `pnpm test`:
 - **Paridad de i18n (`tests/i18n.test.ts`):** Valida que los 21 diccionarios contengan exactamente las mismas claves que la fuente de verdad.
 - **Validación de Schemas y Modelos (`tests/cards.test.ts`, `tests/card-span.test.ts`, `tests/layout.test.ts`):** Valida restricciones de Zod, cálculo de grillas CSS y sanitización.
 - **Seguridad y Sesiones (`tests/auth-session.test.ts`, `tests/sortable-guard.test.ts`):** Valida guardias contra SSRF, secretos compartidos y mitigaciones de DoS.

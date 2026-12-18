@@ -2,6 +2,7 @@
   "name": "umbral",
   "version": "1.1.4",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "type": "module",
   "description": "Umbral — self-hosted portal to internal apps behind a VPN. Editable from a simple admin panel. No database.",
   "engines": {
@@ -9,8 +10,8 @@
   },
   "scripts": {
     "gen:icons": "node scripts/gen-icons.mjs",
-    "prebuild": "npm run gen:icons",
-    "predev": "npm run gen:icons",
+    "prebuild": "pnpm run gen:icons",
+    "predev": "pnpm run gen:icons",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
@@ -38,7 +39,7 @@
     "test:node": "node scripts/run-node-tests.mjs",
     "typecheck": "tsc --noEmit",
     "check": "astro check",
-    "test": "npm run test:astro && npm run test:node",
+    "test": "pnpm run test:astro && pnpm run test:node",
     "astro": "astro"
   },
   "dependencies": {
@@ -72,12 +73,5 @@
     "tailwindcss": "^4.0.6",
     "typescript": "^5.7.3",
     "vitest": "^4.1.11"
-  },
-  "//": "Security overrides: forzar versiones parcheadas en transitive deps (alerts Dependabot). El override de @astroanimate/core es distinto: su peerDependency llega hasta astro 6 y el proyecto esta en 7, y sus componentes no tocan APIs internas de Astro, asi que se fuerza el peer al astro del proyecto en vez de instalar con --legacy-peer-deps, que dejaria el lockfile sin resolver.",
-  "overrides": {
-    "nanoid": "^3.3.18",
-    "@astroanimate/core": {
-      "astro": "$astro"
-    }
   }
 }

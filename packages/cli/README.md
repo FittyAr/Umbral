@@ -4,10 +4,10 @@ CLI para Umbral — gestiona config, cards, users y tokens vía el API REST v1.
 
 ## Instalación
 
-### Opción A: `npx` (recomendada para scripts / CI)
+### Opción A: `pnpm dlx` (recomendada para scripts / CI)
 
 ```bash
-npx tsx https://raw.githubusercontent.com/FittyAr/Umbral/main/packages/cli/src/cli.ts \
+pnpm dlx tsx https://raw.githubusercontent.com/FittyAr/Umbral/main/packages/cli/src/cli.ts \
   --url https://umbral.internal \
   --token umb_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
   config get
@@ -18,8 +18,8 @@ npx tsx https://raw.githubusercontent.com/FittyAr/Umbral/main/packages/cli/src/c
 ```bash
 git clone https://github.com/FittyAr/Umbral.git
 cd Umbral/packages/cli
-npm install
-npm run dev -- --url https://umbral.internal --token umb_xxx config get
+pnpm install
+pnpm dev --url https://umbral.internal --token umb_xxx config get
 ```
 
 ### Opción C: Proyecto separado (Rust, recomendado para producción)
@@ -57,7 +57,7 @@ Crear un API token en `/admin → Avanzado → API tokens` con scope `read` o `w
 ## ¿Por qué un CLI Node y no Rust?
 
 Esta es la primera versión. Es Node + `tsx` (sin deps extra), simple y se
-ejecuta con `npx`. Para una versión de producción con un binario
+ejecuta con `pnpm dlx` (o `npx`). Para una versión de producción con un binario
 compilado, hay un plan para portar a Rust en `docs/port-to-rust.md` en
 el repo principal. El CLI Node es la **spec funcional** que se va a
 portar.

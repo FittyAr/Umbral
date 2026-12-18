@@ -13,8 +13,8 @@
 #
 # sharp 0.35+ (la versión que usa Umbral por defecto) sólo publica prebuilt
 # binaries para CPUs v2+. Este Dockerfile hace downgrade de sharp a 0.33.5
-# dentro del paso de build, sin tocar package.json/package-lock.json del
-# proyecto principal.
+# dentro del paso de build, sin tocar package.json/pnpm-lock.yaml del
+# proyecto principal (sólo cambian las copias dentro de la imagen).
 #
 # Trade-off: sharp 0.33.5 usa libvips 8.15.1, que tiene CVEs de buffer
 # overflow arreglados en versiones posteriores. Para un portal interno con
@@ -30,37 +30,42 @@
 #   docker rmi umbral:legacy
 #   docker volume rm umbral-data-legacy
 
-FROM node:24-alpine AS builder
+FROM node:24-alpine AS base
+# pnpm fijado a la misma versión que "packageManager" en package.json (ver el
+# Dockerfile principal).
+RUN npm install -g --allow-scripts=pnpm pnpm@12.30.1 && npm cache clean --force
 WORKDIR /app
 
+FROM base AS builder
+
 # Install deps first (cache-friendly)
-COPY package.json package-lock.json* ./
-RUN if [ -f package-lock.json ]; then npm ci --include=optional; else npm install --include=optional; fi
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store,sharing=locked \
+    pnpm install --frozen-lockfile --store-dir /pnpm/store
 
-# Downgrade sharp a 0.33.5 (la última con prebuilt para v1).
-# --no-save evita tocar package.json/package-lock.json del proyecto; el
-# cambio es sólo dentro de la imagen.
-RUN npm install --no-save sharp@0.33.5
-
-# Copy source and build
+# Copy source
 COPY . .
-RUN npm run build
 
-# Prune dev dependencies to keep node_modules small
-RUN npm prune --omit=dev
+# Downgrade sharp a 0.33.5 (la última con prebuilt para v1). `pnpm add`
+# reescribe package.json y pnpm-lock.yaml, pero sólo las copias de esta
+# imagen; el stage prod-deps parte de esas copias.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store,sharing=locked \
+    pnpm add --save-exact --store-dir /pnpm/store sharp@0.33.5
 
-# Sharp carries prebuilt binaries for every platform; strip the ones we don't need.
-# Keep: @img/colour (always needed), @img/sharp-linuxmusl-x64 (our platform),
-#       @img/sharp-libvips-linuxmusl-x64 (bundled libvips for our platform).
-RUN cd /app/node_modules/@img && \
-    for d in */; do \
-      case "$d" in \
-        colour/) ;; \
-        sharp-linuxmusl-x64/) ;; \
-        sharp-libvips-linuxmusl-x64/) ;; \
-        *) rm -rf "$d" ;; \
-      esac; \
-    done
+# Build (pnpm corre el hook prebuild → gen:icons)
+RUN pnpm run build
+
+# node_modules de producción aparte (mismo esquema que el Dockerfile
+# principal), con el sharp 0.33.5 que quedó en el lockfile de la imagen.
+FROM base AS prod-deps
+COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store,sharing=locked \
+    pnpm install --prod --frozen-lockfile --store-dir /pnpm/store
+
+# pnpm sólo instala los binarios @img/* de la plataforma del build, así que
+# no hace falta borrar los de otras plataformas. Verificamos que sharp cargue.
+RUN ls node_modules/.pnpm | grep '^@img+' \
+    && node -e "import('sharp').then((s) => console.log('sharp', s.default.versions.sharp, 'libvips', s.default.versions.vips))"
 
 # ────────────────────────────────────────────────────────────────────────
 # Stage 2: runtime
@@ -75,8 +80,8 @@ WORKDIR /app
 
 # Copy built artifacts + production node_modules (chown in COPY = no extra layer)
 COPY --from=builder --chown=app:app /app/dist ./dist
-COPY --from=builder --chown=app:app /app/node_modules ./node_modules
-COPY --from=builder --chown=app:app /app/package.json ./package.json
+COPY --from=prod-deps --chown=app:app /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=app:app /app/package.json ./package.json
 # Documentation folder — same as the main Dockerfile.
 COPY --from=builder --chown=app:app /app/docs ./docs
 

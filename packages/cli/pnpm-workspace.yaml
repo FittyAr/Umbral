@@ -1,0 +1,6 @@
+# Umbral CLI: proyecto standalone, NO es parte del workspace de la raíz
+# (como con npm, se instala aparte con `pnpm install` dentro de packages/cli).
+allowBuilds:
+  # tsx depende de esbuild; su postinstall sólo verifica/optimiza el binario y
+  # el paquete @esbuild/<plataforma> alcanza para que funcione.
+  esbuild: false

@@ -2,7 +2,7 @@
 /**
  * Corre con `node --test` todos los tests de `tests/` que no son de vitest.
  *
- * Antes cada archivo tenía que agregarse a mano a la cadena de `npm test`, y
+ * Antes cada archivo tenía que agregarse a mano a la cadena del script `test`, y
  * un test nuevo que nadie sumaba simplemente no corría. Acá se descubren
  * solos: todo `tests/*.test.ts` que no importe de 'vitest'.
  */

@@ -39,13 +39,13 @@ git status -sb
 Si está `behind origin/main`, hacer `git pull --rebase` antes. Si
 diverge, resolver.
 
-## 4. `npm audit` limpio
+## 4. `pnpm audit` limpio
 
 ```powershell
-npm audit --json | Select-String '"total":\s*\d+'
+(pnpm audit --json | ConvertFrom-Json).metadata.vulnerabilities
 ```
 
-Esperado: `"total": 0`.
+Esperado: `info`, `low`, `moderate`, `high` y `critical` en `0`.
 
 Si hay vulns:
 - **High/Critical** → abortar, hacer un release de seguridad primero.
@@ -55,7 +55,7 @@ Si hay vulns:
 ## 5. Build limpio
 
 ```powershell
-npm run build
+pnpm build
 ```
 
 Esperado: "Server built in X.XXs" sin warnings críticos.
@@ -63,7 +63,7 @@ Esperado: "Server built in X.XXs" sin warnings críticos.
 ## 6. TypeScript limpio
 
 ```powershell
-npx tsc --noEmit
+pnpm exec tsc --noEmit
 ```
 
 Esperado: output vacío (cero errores).

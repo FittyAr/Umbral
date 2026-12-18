@@ -207,7 +207,7 @@ curl -I http://localhost:3000/ | grep -i strict-transport
 # (no aparece, normal)
 
 # Devuelve 200 CON HSTS si BASE_URL=https://...
-BASE_URL=https://localhost:3000 npm start
+BASE_URL=https://localhost:3000 pnpm start
 # o
 curl -I -H "X-Forwarded-Proto: https" http://localhost:3000/ | grep -i strict-transport
 ```
@@ -337,17 +337,16 @@ Causas comunes:
 
 ## "Cannot find module '@img/sharp-linuxmusl-x64'"
 
-**Causa:** la imagen Docker asume `linuxmusl-x64` (Alpine). Si estás corriendo en otro OS/arch (RHEL, ARM, etc), sharp no encuentra el binario.
+**Causa:** pnpm sólo instala el binario de sharp (`@img/sharp-<os>-<arch>`) de la plataforma donde corre la instalación. La imagen Docker trae el de su plataforma de build (Alpine, `linuxmusl-x64` o `linuxmusl-arm64`); si copiás ese `node_modules` (o uno instalado en otro OS/arch: Windows, RHEL, ARM, etc.) a otra máquina, sharp no encuentra el binario.
 
 **Solución:**
 
-- **Usar la imagen Docker oficial** (ya trae el binario correcto para linuxmusl-x64).
-- **O rebuildear la imagen** desde source. Editá el `Dockerfile` y sacá el `RUN cd /app/node_modules/@img && for d in */; do ...` que strippea los otros binarios. Después `sharp` se va a rebuildear al instalar dependencias nativas.
-- **O instalá el binario de tu plataforma:**
+- **Usar la imagen Docker oficial** (se publica para `linux/amd64` y `linux/arm64`, cada una con su binario).
+- **O rebuildear la imagen** desde source para tu plataforma (`docker build --platform linux/arm64 .`, por ejemplo). El `Dockerfile` verifica que sharp cargue durante el build.
+- **O, en una instalación local, reinstalar las dependencias en la máquina donde corre** (no copiar `node_modules` entre plataformas):
   ```bash
-  npm install @img/sharp-linux-x64   # RHEL/CentOS x64
-  # o
-  npm install @img/sharp-linux-arm64 # ARM64
+  rm -rf node_modules
+  pnpm install --frozen-lockfile
   ```
 
 ---
@@ -386,12 +385,12 @@ Si nada de eso da pistas, abrí un issue con:
 
 ## Ruido en la consola del navegador (dev) que no es de Umbral
 
-Al probar en local (`npm run dev`) o con extensiones activas, la consola puede mostrar mensajes que **no indican un bug de la app**. Umbral no los genera y no hay nada que corregir en el código del proyecto.
+Al probar en local (`pnpm dev`) o con extensiones activas, la consola puede mostrar mensajes que **no indican un bug de la app**. Umbral no los genera y no hay nada que corregir en el código del proyecto.
 
 | Mensaje | Origen | Qué hacer |
 |---------|--------|-----------|
 | `content-script.js` / `UNSUPPORTED_OS` | Extensión del navegador (Cursor, gestor de contraseñas, etc.) | Ignorar, o probar en ventana incógnita sin extensiones |
-| `WebSocket connection to 'ws://localhost:4321/?token=…' failed` + *Back-Forward Cache* | Cliente HMR de **Vite** en modo dev; al volver atrás Chrome congela la pestaña y corta el WebSocket | Ignorar en dev; en producción (`npm start`) no existe HMR |
+| `WebSocket connection to 'ws://localhost:4321/?token=…' failed` + *Back-Forward Cache* | Cliente HMR de **Vite** en modo dev; al volver atrás Chrome congela la pestaña y corta el WebSocket | Ignorar en dev; en producción (`pnpm start`) no existe HMR |
 | `VM…` / `et.reportAllChanges` / `Cannot read properties of undefined (reading 'startTime')` | Script inyectado por una extensión o por el IDE: `reportAllChanges` es la API de la librería **web-vitals**, que Umbral no usa ni declara como dependencia | Ignorar; el dev toolbar de Astro ya está desactivado |
 
 **Cómo distinguir un error real de Umbral:** el stack trace debe apuntar a archivos del proyecto (`src/…`, `dashboard.astro`, `sortablejs` usado desde el admin). Si el origen es `content-script.js`, `VM…` o solo menciona el WebSocket de Vite, no es un fallo de Umbral.
@@ -408,7 +407,7 @@ Al probar en local (`npm run dev`) o con extensiones activas, la consola puede m
 
 **Síntoma:** POST `/api/login` responde 200, pero al ir a `/admin/dashboard` te manda otra vez a `/admin`.
 
-**Causa:** en `npm run dev` sin `SESSION_SECRET` en `.env`, Vite SSR puede cargar `auth.ts` más de una vez; cada copia generaba un secret distinto (firmaba el login una, verificaba el middleware otra).
+**Causa:** en `pnpm dev` sin `SESSION_SECRET` en `.env`, Vite SSR puede cargar `auth.ts` más de una vez; cada copia generaba un secret distinto (firmaba el login una, verificaba el middleware otra).
 
 **Solución:**
 
@@ -417,7 +416,7 @@ Al probar en local (`npm run dev`) o con extensiones activas, la consola puede m
    cp .env.example .env
    # Editá SESSION_SECRET (32+ chars) e INITIAL_PASSWORD si querés
    ```
-2. Reiniciá el dev server (`Ctrl+C` y `npm run dev`).
+2. Reiniciá el dev server (`Ctrl+C` y `pnpm dev`).
 3. Hard refresh en el browser.
 
 Desde v1.1.x el fallback de dev también se comparte vía `globalThis.__umbralSessionSecret`, pero **seguimos recomendando `SESSION_SECRET` en `.env`** para dev y producción.

@@ -12,8 +12,8 @@
 
 > Lo que **no** está en `data/`:
 > - El código (lo tenés en git o en tu build).
-> - `node_modules` / `dist/` (se regenera con `npm install` + `npm run build`).
-> - `package-lock.json` (en git).
+> - `node_modules` / `dist/` (se regenera con `pnpm install` + `pnpm build`).
+> - `pnpm-lock.yaml` (en git).
 
 ## Backup
 

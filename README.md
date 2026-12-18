@@ -57,9 +57,9 @@ Ver [Quickstart Docker](./docs/install/quickstart.md) para el detalle.
 ## Quick start (sin Docker)
 
 ```bash
-npm install
-npm run gen:icons
-INITIAL_PASSWORD=admin SESSION_SECRET=$(openssl rand -hex 32) npm run dev
+pnpm install
+pnpm gen:icons
+INITIAL_PASSWORD=admin SESSION_SECRET=$(openssl rand -hex 32) pnpm dev
 # http://localhost:4321
 ```
 
@@ -190,7 +190,7 @@ El script:
 
 1. Detecta si usás **docker compose**, **docker run**, o **local** (`node_modules` + `dist` presentes).
 2. **Backup defensivo** del `config.json` a `.update-backups/<timestamp>/`.
-3. Pull de la nueva imagen (o `git pull` + `npm ci` + build en modo local).
+3. Pull de la nueva imagen (o `git pull` + `pnpm install --frozen-lockfile` + build en modo local).
 4. Restart del proceso, **sin tocar el volumen** `data/`.
 5. Si pinneás una versión (ej: `v1.2.0`), la escribe en `docker-compose.yml` para que el próximo `docker compose pull` la respete (en vez de saltar a :latest).
 
@@ -221,8 +221,8 @@ docker run -d --name umbral -p 3000:4321 \
 **Local (bare-metal):**
 ```bash
 git pull
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm build
 sudo systemctl restart umbral    # o el método que uses (NSSM, pm2, etc.)
 ```
 
@@ -255,7 +255,7 @@ services:
 ### Cómo se publican las releases
 
 1. Alguien mergea cambios a `main` (vía PR).
-2. El CI corre (build, `npm run typecheck`, `npm test` y smoke test) en cada push y PR a `main`. El release no publica la imagen si fallan typecheck o tests.
+2. El CI corre (build, `pnpm typecheck`, `pnpm test` y smoke test) en cada push y PR a `main`. El release no publica la imagen si fallan typecheck o tests.
 3. Para publicar una release, se taggea `main` con `vX.Y.Z` y se pushea:
    ```bash
    git tag v1.2.0

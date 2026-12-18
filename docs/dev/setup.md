@@ -5,7 +5,7 @@
 ## Prereqs
 
 - **Node.js 20+** (LTS actual).
-- **npm 10+**.
+- **pnpm 12** (la versión exacta está en `packageManager` de `package.json`). Si no lo tenés instalado: `npm install -g pnpm@12.30.1`, o sin instalar nada global, `npx pnpm@12.30.1 <comando>`.
 - **Git**.
 - Un editor decente (VSCode, Zed, o lo que uses).
 - (Opcional) **Docker** para probar el container después de los cambios.
@@ -18,7 +18,7 @@ git clone https://github.com/FittyAr/Umbral.git umbral
 cd umbral
 
 # 2. Instalar deps
-npm install
+pnpm install
 
 # 3. Variables de entorno
 cp .env.example .env
@@ -26,32 +26,32 @@ cp .env.example .env
 $EDITOR .env
 
 # 4. Generar íconos predefinidos
-npm run gen:icons
+pnpm gen:icons
 # (corre solo en predev y prebuild también)
 
 # 5. Dev server
-npm run dev
+pnpm dev
 # → http://localhost:4321
 ```
 
 Astro tiene HMR (hot module reload) — los cambios en `.astro`, `.ts`, `.css` se ven al instante. Cambios en `astro.config.mjs`, `tsconfig.json` o `package.json` requieren reiniciar el dev server.
 
-**Datos en desarrollo.** Sin `DATA_DIR`, la app usa la ruta estándar FittyAr (`%APPDATA%\FittyAr\Umbral`, `~/.local/share/FittyAr/Umbral` o `~/Library/Application Support/FittyAr/Umbral`), o el `./data` del repo si ya tiene contenido de antes y la ruta estándar no existe. Para aislar el entorno de desarrollo, exportá `DATA_DIR=./data` (o cualquier carpeta) antes de `npm run dev`. Los tests (`npm test`) siempre corren contra un `DATA_DIR` temporal propio.
+**Datos en desarrollo.** Sin `DATA_DIR`, la app usa la ruta estándar FittyAr (`%APPDATA%\FittyAr\Umbral`, `~/.local/share/FittyAr/Umbral` o `~/Library/Application Support/FittyAr/Umbral`), o el `./data` del repo si ya tiene contenido de antes y la ruta estándar no existe. Para aislar el entorno de desarrollo, exportá `DATA_DIR=./data` (o cualquier carpeta) antes de `pnpm dev`. Los tests (`pnpm test`) siempre corren contra un `DATA_DIR` temporal propio.
 
-## Scripts npm
+## Scripts
 
 | Script | Qué hace |
 |---|---|
-| `npm run dev` | Astro dev server con HMR. |
-| `npm run build` | `gen:icons` + `astro build` → `dist/`. |
-| `npm run preview` | Sirve `dist/` con el adapter de Node. Útil para testear el build antes de Docker. |
-| `npm start` | `node ./dist/server/entry.mjs` (lo que corre en el container). |
-| `npm run gen:icons` | Regenera los íconos Lucide predefinidos en `public/icons/`. |
-| `npm test` | Corre toda la suite: `test:astro` (vitest) y después `test:node` (`node --test`). |
-| `npm run test:astro` | `vitest run` sobre los tests que importan de `vitest`. |
-| `npm run test:node` | `node scripts/run-node-tests.mjs`: el resto de los tests con `node --test`. |
-| `npm run typecheck` | `tsc --noEmit`. Tiene que quedar en 0 errores. |
-| `npm run astro` | Acceso directo a la CLI de Astro. |
+| `pnpm dev` | Astro dev server con HMR. |
+| `pnpm build` | `gen:icons` + `astro build` → `dist/`. |
+| `pnpm preview` | Sirve `dist/` con el adapter de Node. Útil para testear el build antes de Docker. |
+| `pnpm start` | `node ./dist/server/entry.mjs` (lo que corre en el container). |
+| `pnpm gen:icons` | Regenera los íconos Lucide predefinidos en `public/icons/`. |
+| `pnpm test` | Corre toda la suite: `test:astro` (vitest) y después `test:node` (`node --test`). |
+| `pnpm test:astro` | `vitest run` sobre los tests que importan de `vitest`. |
+| `pnpm test:node` | `node scripts/run-node-tests.mjs`: el resto de los tests con `node --test`. |
+| `pnpm typecheck` | `tsc --noEmit`. Tiene que quedar en 0 errores. |
+| `pnpm astro` | Acceso directo a la CLI de Astro. |
 
 ## Estructura
 
@@ -109,7 +109,7 @@ Astro hace HMR de:
 
 - `astro.config.mjs` — reiniciar dev server.
 - `tsconfig.json` — reiniciar dev server.
-- `package.json` — reiniciar dev server (y `npm install`).
+- `package.json` — reiniciar dev server (y `pnpm install`).
 - `public/*` — en general sí (si el navegador cachea algo, Ctrl+Shift+R).
 
 ## Debugging
@@ -126,8 +126,8 @@ Astro hace HMR de:
       "type": "node",
       "request": "launch",
       "name": "Dev server",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev"],
       "port": 9229,
       "console": "integratedTerminal"
     }
@@ -149,8 +149,8 @@ Ver `astro.config.mjs` — para que funcione acceder desde otro host (no sólo `
 ## Build local
 
 ```bash
-npm run build
-npm start
+pnpm build
+pnpm start
 # → http://localhost:4321
 ```
 
@@ -174,23 +174,23 @@ Ver [Docker (completo)](../install/docker.md) para más detalle.
 Los tests viven en `tests/*.test.ts` y corren con dos runners. **Ninguno necesita registrarse a mano**: los dos descubren los archivos solos.
 
 ```bash
-npm test             # todo: vitest + node --test
-npm run typecheck    # tsc --noEmit, tiene que dar 0 errores
+pnpm test           # todo: vitest + node --test
+pnpm typecheck      # tsc --noEmit, tiene que dar 0 errores
 ```
 
-- **vitest** (`npm run test:astro`): los tests que **importan de `'vitest'`**. Son los que necesitan el pipeline de Vite de Astro: los que renderizan componentes `.astro` con la Container API (`tests/admin-*.astro.test.ts`) y los que importan módulos con el alias `~/`. `vitest.config.ts` arma la lista leyendo `tests/` en cada corrida.
-- **`node --test`** (`npm run test:node`): **todo el resto** de `tests/*.test.ts`, con `--experimental-strip-types`. `scripts/run-node-tests.mjs` los descubre (cualquier `*.test.ts` que no importe de `vitest`). Antes había que sumar cada archivo a mano a la cadena de `npm test`, y un test nuevo que nadie agregaba simplemente no corría (le pasó a `icon-pack-validate`).
-- Para correr un solo archivo de node: `node --test --experimental-strip-types tests/<archivo>.test.ts` (o el script `test:<nombre>` si existe). Argumentos extra a `run-node-tests.mjs` se pasan a `node --test`, por ejemplo `npm run test:node -- --test-name-pattern=csrf`.
+- **vitest** (`pnpm test:astro`): los tests que **importan de `'vitest'`**. Son los que necesitan el pipeline de Vite de Astro: los que renderizan componentes `.astro` con la Container API (`tests/admin-*.astro.test.ts`) y los que importan módulos con el alias `~/`. `vitest.config.ts` arma la lista leyendo `tests/` en cada corrida.
+- **`node --test`** (`pnpm test:node`): **todo el resto** de `tests/*.test.ts`, con `--experimental-strip-types`. `scripts/run-node-tests.mjs` los descubre (cualquier `*.test.ts` que no importe de `vitest`). Antes había que sumar cada archivo a mano a la cadena del script `test`, y un test nuevo que nadie agregaba simplemente no corría (le pasó a `icon-pack-validate`).
+- Para correr un solo archivo de node: `node --test --experimental-strip-types tests/<archivo>.test.ts` (o el script `test:<nombre>` si existe). Argumentos extra a `run-node-tests.mjs` se pasan a `node --test`, por ejemplo `pnpm test:node --test-name-pattern=csrf` (pnpm pasa los argumentos tal cual: sin `--`, que llegaría literal a `node --test`).
 - Un test nuevo: creá `tests/<nombre>.test.ts`. Si importa de `vitest` corre en vitest; si usa `node:test`, en node. No hay que tocar `package.json`.
 
 ### CI
 
-`.github/workflows/ci.yml` corre en cada push y PR a `main`: `npm ci`, `npm audit` (dependencias de producción, nivel high), `gen:icons`, `build`, **`npm run typecheck`** y **`npm test`**, y después un smoke test que arranca el server con un `DATA_DIR` vacío (primer arranque) y espera a que `/api/health` responda. `release.yml` corre typecheck y tests antes de construir la imagen: si fallan, no se publica.
+`.github/workflows/ci.yml` corre en cada push y PR a `main`: `pnpm install --frozen-lockfile`, `pnpm audit` (dependencias de producción, nivel high), `gen:icons`, `build`, **`pnpm typecheck`**, `pnpm check` y **`pnpm test`**, y después un smoke test que arranca el server con un `DATA_DIR` vacío (primer arranque) y espera a que `/api/health` responda. `release.yml` corre typecheck y tests antes de construir la imagen: si fallan, no se publica.
 
 ### Validación manual extra
 
-1. **Build limpio:** `rm -rf dist && npm run build` — debe completar sin warnings.
-2. **Smoke test:** `npm start` y `curl http://localhost:4321/api/health` → 200 (`503` si el config no se puede leer).
+1. **Build limpio:** `rm -rf dist && pnpm build` — debe completar sin warnings.
+2. **Smoke test:** `pnpm start` y `curl http://localhost:4321/api/health` → 200 (`503` si el config no se puede leer).
 
 ## Convenciones
 
@@ -212,10 +212,10 @@ git commit -m "feat(scope): qué cambia"
 # (conventional commits — feat / fix / refactor / docs / chore)
 
 # 3. Tipos, tests, build local + smoke
-npm run typecheck
-npm test
-npm run build
-npm start &
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm start &
 sleep 2
 curl http://localhost:4321/api/health
 kill %1

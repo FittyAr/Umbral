@@ -102,7 +102,7 @@ describe('build offline', () => {
     try {
       await stat(distEntry);
     } catch {
-      t.skip('sin dist/: correr npm run build antes de este test');
+      t.skip('sin dist/: correr pnpm build antes de este test');
       return;
     }
 
